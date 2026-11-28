@@ -217,6 +217,16 @@ Items: {
 		Tooltip: ""
 		DisplayName: 铁投刀
 	}
+
+	GoldThrowingKnife: {
+		DisplayName: 金投刀
+		Tooltip: ""
+	}
+
+	PlatinumThrowingKnife: {
+		DisplayName: 铂金投刀
+		Tooltip: ""
+	}
 }
 
 Buffs: {
@@ -233,6 +243,11 @@ Buffs: {
 	TetanusBuff: {
 		Description: Mods.TimeDomain.Buffs.TetanusBuff.Description
 		DisplayName: Tetanus Buff
+	}
+
+	CrackedArmorDebuff: {
+		// DisplayName: Cracked Armor Debuff
+		// Description: Mods.TimeDomain.Buffs.CrackedArmorDebuff.Description
 	}
 }
 
@@ -280,4 +295,6 @@ Projectiles: {
 	TinThrowingKnifeProj.DisplayName: Tin Throwing Knife Proj
 	LeadThrowingKnifeProj.DisplayName: Lead Throwing Knife Proj
 	IronThrowingKnifeProj.DisplayName: Iron Throwing Knife Proj
+	// GoldThrowingKnifeProj.DisplayName: Gold Throwing Knife Proj
+	// PlatinumThrowingKnifeProj.DisplayName: Platinum Throwing Knife Proj
 }

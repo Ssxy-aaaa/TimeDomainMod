@@ -9,12 +9,9 @@ namespace TimeDomain.Content.Buffs
         public override void SetStaticDefaults()
         {
             Main.debuff[Type] = true;
-
             Main.pvpBuff[Type] = true;
-
             Main.buffNoSave[Type] = false;
-
-            BuffID.Sets.NurseCannotRemoveDebuff[Type] = true;
+            BuffID.Sets.NurseCannotRemoveDebuff[Type] = false;
         }
 
         public override void Update(Player player, ref int buffIndex)

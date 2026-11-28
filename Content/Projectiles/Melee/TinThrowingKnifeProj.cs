@@ -17,10 +17,10 @@ namespace TimeDomain.Content.Projectiles.Melee
 
         public override void SetDefaults()
         {
-            // 暗影焰刀
             Projectile.CloneDefaults(ProjectileID.ShadowFlameKnife);
-
             Projectile.DamageType = DamageClass.Melee;
+            Projectile.width = 20;
+            Projectile.height = 20;
         }
 
         public override bool PreDraw(ref Color lightColor)
@@ -52,6 +52,11 @@ namespace TimeDomain.Content.Projectiles.Melee
             }
 
             return true;
+        }
+
+        public override void AI()
+        {
+            Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
         }
     }
 }
