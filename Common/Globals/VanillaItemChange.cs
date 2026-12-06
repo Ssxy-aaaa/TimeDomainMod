@@ -13,7 +13,7 @@ using TimeDomain.Content.Items.Weapons.Summon.Whip;
 
 namespace TimeDomain.Common.Globals
 {
-    public class VanillaItemChangeItem : GlobalItem
+    public class VanillaItemChange : GlobalItem
     {
         public override void SetDefaults(Item item)
         {

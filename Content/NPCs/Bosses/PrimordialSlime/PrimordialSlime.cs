@@ -1,4 +1,5 @@
-﻿using Microsoft.Xna.Framework;
+﻿using Microsoft.CodeAnalysis.Text;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.IO;
@@ -6,8 +7,8 @@ using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
 using Terraria.GameContent.Bestiary;
-using Terraria.ID;
 using Terraria.Graphics.CameraModifiers;
+using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
@@ -15,6 +16,7 @@ using TimeDomain.Common;
 using TimeDomain.Common.Systems;
 using TimeDomain.Content.Items.Consumables;
 using TimeDomain.Content.Projectiles;
+using static Terraria.GameContent.Animations.IL_Actions.Sprites;
 
 namespace TimeDomain.Content.NPCs.Bosses.PrimordialSlime
 {
@@ -154,23 +156,38 @@ namespace TimeDomain.Content.NPCs.Bosses.PrimordialSlime
         public bool CanShoot = true;
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
+            Texture2D slimeTex = TextureAssets.Npc[NPC.type].Value;
+            Rectangle sourceRect = NPC.frame;
+            Vector2 drawPos = NPC.position + NPC.Size / 2f - Main.screenPosition;
+            Vector2 origin = new Vector2(sourceRect.Width / 2f, sourceRect.Height / 2f);
+
+            if (NPC.velocity == Vector2.Zero)
+            {
+                float b = (float)(Math.Sin(BossTime / 10));
+                float scaleX = 0.9f + b * 0.1f;
+                float scaleY = 0.9f - b * 0.1f;
+                NPC.position.X += (float)(NPC.width / 2);
+                NPC.position.Y += (float)NPC.height;
+                NPC.width = (int)(100 * scaleX);//130
+                NPC.height = (int)(100 * scaleY);//424
+                NPC.position.X -= (float)(NPC.width / 2);
+                NPC.position.Y -= (float)NPC.height;
+                spriteBatch.Draw(slimeTex, drawPos, sourceRect, drawColor, NPC.rotation, origin, new Vector2(NPC.scale * scaleX, NPC.scale * scaleY), SpriteEffects.None, 0f);
+            }
+            else spriteBatch.Draw(slimeTex, drawPos, sourceRect, drawColor, NPC.rotation, origin, NPC.scale, SpriteEffects.None, 0f);
+
             if (style == Style.TeleportSlam)
             {
-                Texture2D slimeTex = TextureAssets.Npc[NPC.type].Value;
-                Rectangle sourceRect = NPC.frame;
-                Vector2 origin = new Vector2(sourceRect.Width / 2f, sourceRect.Height / 2f);
-
                 for (int i = 0; i < NPC.oldPos.Length; i += 4)
                 {
                     float progress = i / (float)NPC.oldPos.Length;
                     float alpha = (1f - progress) * 0.6f;
-                    Vector2 drawPos = NPC.oldPos[i] + NPC.Size / 2f - Main.screenPosition;
+                    drawPos = NPC.oldPos[i] + NPC.Size / 2f - Main.screenPosition;
                     Color trailColor = Color.White * alpha;
                     spriteBatch.Draw(slimeTex, drawPos, sourceRect, trailColor, NPC.rotation, origin, NPC.scale, SpriteEffects.None, 0f);
                 }
             }
-
-            return true;
+            return false;
         }
         public override void SendExtraAI(BinaryWriter writer)
         {

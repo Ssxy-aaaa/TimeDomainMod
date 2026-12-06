@@ -17,7 +17,7 @@ namespace TimeDomain.Common.Globals.VanillaNPCAIOverrides
         public static float Acceleration
             => (Main.expertMode ? 0.15f : 0.04f) + Main.getGoodWorld.ToInt() * 0.05f + Main.IsItDay().ToInt() * 0.1f;
         public static float MaxSpeed
-            => (Main.expertMode ? 8f : 6f) + Main.getGoodWorld.ToInt() * 2f + 10f + Main.IsItDay().ToInt() * 7f;
+            => (Main.expertMode ? 7f : 5.5f) + 7f + Main.getGoodWorld.ToInt() * 3f + Main.IsItDay().ToInt() * 5f;
         static int randC = 0;
         public static bool Phase3 = false;
         public static void ChangeVanillaAI(NPC npc)
@@ -227,7 +227,7 @@ namespace TimeDomain.Common.Globals.VanillaNPCAIOverrides
                         {
                             npc.ai[3] += 1f;
                         }
-                        float tick = Main.expertMode ? 32f : 80f;//110f;
+                        float tick = Main.expertMode ? 32f/4 : 80f;//110f;
                         if (Main.getGoodWorld) tick *= 0.8f;
                         if (npc.ai[3] >= tick)
                         {
@@ -437,9 +437,7 @@ namespace TimeDomain.Common.Globals.VanillaNPCAIOverrides
                     }
                     else
                     {
-                        int num22 = NPC.NewNPC(npc.GetSource_FromAI(), (int)npc.Center.X, (int)npc.Center.Y, NPCID.ServantofCthulhu, 0, 0f, 0f, 0f, 0f, 255);
-                        //Main.npc[num22].velocity.X = ToPlayer.X;
-                        //Main.npc[num22].velocity.Y = ToPlayer.Y;
+                        int num22 = NPC.NewNPC(npc.GetSource_FromAI(), (int)npc.Center.X, (int)npc.Center.Y, ModContent.NPCType<EyeOfCthulhuPhantom>(), 0, 0f, 0f, 0f, 0f, 255);
                         if (Main.netMode == NetmodeID.Server && num22 < 200)
                         {
                             NetMessage.SendData(MessageID.SyncNPC, -1, -1, null, num22, 0f, 0f, 0f, 0, 0, 0);
@@ -488,19 +486,8 @@ namespace TimeDomain.Common.Globals.VanillaNPCAIOverrides
             {
                 npc.defense = 0;
                 int normalDamage = 30;
-                int expertDamage = 65;
-                if (Main.expertMode)
-                {
-                    //if (flag2)
-                    //{
-                    //    npc.defense = -15;
-                    //}
-                    if (flag3)
-                    {
-                        expertDamage = 80;
-                        //npc.defense = -30;
-                    }
-                }
+                int expertDamage = 45;
+                if (flag3) expertDamage = 55;
                 npc.damage = npc.GetAttackDamage_LerpBetweenFinalValues((float)normalDamage, (float)expertDamage);
                 npc.damage = npc.GetAttackDamage_ScaledByStrength((float)npc.damage);
                 if (npc.ai[1] == 0f && flag2)
@@ -945,11 +932,12 @@ namespace TimeDomain.Common.Globals.VanillaNPCAIOverrides
                 {
                     npc.ai[1] = 3f;
                 }
-                Main.NewText(npc.ai[1]);
+                //Main.NewText(npc.ai[1]);
                 if (npc.life < npc.lifeMax * 0.15f && !Phase3)
                 {
                     Phase3 = true;
                     npc.life += (int)(npc.lifeMax * 0.10f);
+                    npc.HealEffect((int)(npc.lifeMax * 0.10f));
                     npc.ai[0] = 4f;
                     npc.ai[1] = 0f;
                     npc.ai[2] = 0f;
@@ -1004,7 +992,7 @@ namespace TimeDomain.Common.Globals.VanillaNPCAIOverrides
                         }
                     }
                     npc.ai[2] += 1f;
-                    if (npc.ai[2] >= 100)
+                    if (npc.ai[2] >= 60)
                     {
                         npc.ai[1] = 6f;
                         npc.ai[2] = 0f;
@@ -1025,7 +1013,7 @@ namespace TimeDomain.Common.Globals.VanillaNPCAIOverrides
                 {
                     npc.ai[2]++;
                     npc.velocity *= 0.96f;
-                    int Time = 40;
+                    int Time = 30;
                     npc.rotation = (player.Center - npc.Center).ToRotation() - MathHelper.PiOver2;
                     if (npc.ai[2] >= Time)
                     {
@@ -1052,30 +1040,11 @@ namespace TimeDomain.Common.Globals.VanillaNPCAIOverrides
                         npc.ai[3]++;
                         if (npc.ai[3] >= 2)
                         {
-                            npc.ai[1] = 7f;//3f;
+                            npc.ai[1] = 3f;
                             npc.ai[2] = 0f;
                             npc.ai[3] = 0f;
                             npc.ai[3] += (float)Main.rand.Next(1, 4);
                         }
-                    }
-                }
-                else if (npc.ai[1] == 7f)
-                {
-                    npc.ai[2]++;
-                    npc.rotation += 0.15f;
-                    npc.dontTakeDamage = true;
-                    if (npc.ai[2] % 5 == 0)
-                    {
-                        npc.ai[3]++;
-                        Projectile.NewProjectile(npc.GetSource_FromAI(), npc.Center, Vector2.UnitX.RotatedByRandom(MathHelper.TwoPi) * 8f, ProjectileID.BloodNautilusShot, 18, 0, player.whoAmI);
-                    }
-                    if (npc.ai[3] >= 20)
-                    {
-                        npc.dontTakeDamage = false;
-                        npc.ai[1] = 3f;
-                        npc.ai[2] = 0f;
-                        npc.ai[3] = 0f;
-                        npc.ai[3] += (float)Main.rand.Next(1, 4);
                     }
                 }
                 else if (npc.ai[1] == 3f)
@@ -1223,7 +1192,7 @@ namespace TimeDomain.Common.Globals.VanillaNPCAIOverrides
                         npc.rotation = (float)Math.Atan2((double)npc.velocity.Y, (double)npc.velocity.X) - 1.57f;
                     }
                     float num63 = num62 + 13f;
-                    if (npc.ai[2] >= num63)
+                    if (npc.ai[2] >= 15)//
                     {
                         npc.netUpdate = true;
                         if (npc.netSpam > 10)
@@ -1302,8 +1271,12 @@ namespace TimeDomain.Common.Globals.VanillaNPCAIOverrides
                     }
                 }
             }
+            if (time++ % 60 == 0)
+            {
+                Main.NewText(npc.ai[0]);
+            }
         }
-
+        static int time = 0;
 
 
         static float ptrHelp = 0f;

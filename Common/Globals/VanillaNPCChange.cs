@@ -1,18 +1,20 @@
-﻿using Microsoft.CodeAnalysis.FlowAnalysis;
-using Microsoft.Xna.Framework;
+﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using Terraria;
+using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.GameContent.Bestiary;
+using Terraria.GameContent.ItemDropRules;
 using Terraria.ID;
 using Terraria.ModLoader;
 using TimeDomain.Common.Globals.VanillaNPCAIOverrides;
-using TimeDomain.Content.Items.Weapons.Melee;
+using TimeDomain.Content.Items.Materials;
+using TimeDomain.Content.NPCs;
 
 namespace TimeDomain.Common.Globals
-{ 
-    public class TextureChangeNPC : GlobalNPC
+{
+    public class VanillaNPCChange : GlobalNPC
     {
         public override void SetBestiary(NPC npc, BestiaryDatabase database, BestiaryEntry bestiaryEntry)
         {
@@ -22,69 +24,247 @@ namespace TimeDomain.Common.Globals
         public int uTime = 0;
         public override void FindFrame(NPC npc, int frameHeight)
         {
+            SetNPCFrame(npc);
+        }
+        public double NPCFrameCount = 0;
 
-            //if (npc.type == NPCID.BrainofCthulhu)
-            //{
-            //    if (npc.ai[0] > 0f)
+        public Rectangle NPCRectangle = new Rectangle(0, 0, 0, 0);
+        public void SetNPCFrame(NPC npc)
+        {
+            int Height = TextureAssets.Npc[npc.type].Height();
+            int npcFrameCount = Main.npcFrameCount[npc.type];
+            int num = Height / npcFrameCount;
+            NPCRectangle.Width = TextureAssets.Npc[npc.type].Width();
+
+            if (npc.type == NPCID.EyeofCthulhu || npc.type == ModContent.NPCType<EyeOfCthulhuPhantom>())
+            {
+                num = 464 / 4;
+                NPCFrameCount++;
+                if (NPCFrameCount < 7.0)
+                {
+                    NPCRectangle.Y = 0;
+                }
+                else if (NPCFrameCount < 14.0)
+                {
+                    NPCRectangle.Y = num;
+                }
+                else if (NPCFrameCount < 21.0)
+                {
+                    NPCRectangle.Y = num * 2;
+                }
+                else if (NPCFrameCount < 28.0)
+                {
+                    NPCRectangle.Y = num * 3;
+                }
+                else
+                {
+                    NPCFrameCount = 0.0;
+                    NPCRectangle.Y = 0;
+                }
+                NPCRectangle.Width = 160;
+            }
+            NPCRectangle.Height = num;
+        }
+        public override void SetDefaults(NPC npc)
+        {
+            if (!TimeDomain.AncientMode)
+            {
+                return;
+            }
+            if (npc.type == NPCID.Creeper)
+            {
+                npc.lifeMax = 150;
+            }
+            if (npc.type == NPCID.BrainofCthulhu)
+            {
+                npc.knockBackResist = 0;
+                npc.damage = 45;
+                npc.lifeMax = 1800;
+            }
+            if (npc.type == NPCID.EyeofCthulhu)
+            {
+                npc.damage *= 2;
+                npc.lifeMax = (int)(npc.lifeMax * 1.45f);
+            }
+            if (npc.type == NPCID.KingSlime)
+            {
+                npc.lifeMax = (int)(npc.lifeMax * 1.2f);
+                npc.damage = (int)(npc.damage * 1.2f);
+                npc.noGravity = false;
+            }
+            if (npc.type == NPCID.ServantofCthulhu)
+            {
+                npc.defense = 5;
+                npc.lifeMax += 10;
+            }
+        }
+        public override void OnSpawn(NPC npc, IEntitySource source)
+        {
+            if (!TimeDomain.AncientMode)
+            {
+                return;
+            }
+            if (npc.type == NPCID.Creeper)
+            {
+                return;
+            }
+            if (npc.type == NPCID.BrainofCthulhu)
+            {
+                BrainofCthulhuAI.OverrideOnSpawn(npc);
+                return;
+            }
+
+            if (Main.hardMode)
+            {
+                if (npc.type == NPCID.SpikedJungleSlime)
+                {
+                    if (Main.rand.Next(2) == 0)
+                    {
+                        npc.type = ModContent.NPCType<AcidSpikedJungleSlime>();
+                    }
+                }
+            }
+        }
+        public override void ModifyNPCLoot(NPC npc, NPCLoot npcLoot)
+        {
+            if (npc.type == NPCID.GraniteGolem || npc.type == NPCID.GraniteFlyer)
+            {
+                npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<GraniteCore>(), 2, 2, 5));
+            }
+        }
+
+        public override bool PreAI(NPC npc)
+        {
+            if (!TimeDomain.AncientMode)
+            {
+                return base.PreAI(npc);
+            }
+            if (npc.type == NPCID.Creeper)
+            {
+                return CreeperAI.BuffedAI(npc);
+            }
+            if (npc.type == NPCID.BrainofCthulhu)
+            {
+                return BrainofCthulhuAI.BuffedAI(npc);
+            }
+            if (npc.type == NPCID.KingSlime)
+            {
+                KingSlimeAI.ChangeVanillaAI(npc);
+                return false;
+            }
+            if (npc.type == NPCID.EyeofCthulhu)
+            {
+                EyeOfCthulhuAI.ChangeVanillaAI(npc);
+                return false;
+            }
+            if (npc.type == NPCID.ServantofCthulhu)
+            {
+                ServantofCthulhuAI.ChangeVanillaAI(npc);
+                return false;
+            }
+            if (npc.type == NPCID.WallofFlesh)
+            {
+                if (!NPC.downedBoss2)
+                {
+                    npc.active = false;
+                    NPC.NewNPC(npc.GetSource_FromAI(), (int)Main.player[npc.target].Center.X, (int)Main.player[npc.target].Center.Y, NPCID.Guide);
+                }
+            }
+            return base.PreAI(npc);
+        }
+
+        public override void PostAI(NPC npc)
+        {
+            //    if (!TimeDomain.AncientMode)
             //    {
-            //        frameHeight = 200;
+            //        return;
             //    }
-            //}
-            //FC++;
-            //if (FC % 6 == 0)
-            //{
-            //    npc.frame.Y += frameHeight;
-            //}
-            //  if (npc.ai[0] <= 0f)
-            //  {
-            //    if (npc.frame.Y > frameHeight * 7)
+            //    if (npc.type == NPCID.KingSlime)
             //    {
-            //        npc.frame.Y = 0;
-            //    }
-            //}
-            //else if (npc.ai[0] > 0)
-            //{
-            //    if (npc.frame.Y < frameHeight * 4)
-            //    {
-            //        npc.frame.Y = frameHeight * 4;
-            //    }
-            //    if (npc.frame.Y > frameHeight * 7)
-            //    {
-            //        npc.frame.Y = frameHeight * 4;
-            //    }
-            //}
-            //if (npc.type == NPCID.BrainofCthulhu)
-            //{
-            //    npc.frameCounter += 1;
-            //    if (npc.frameCounter > 6)
-            //    {
-            //        npc.frameCounter = 0;
-            //        npc.frame.Y = npc.frame.Y + frameHeight;
-            //    }
-            //    if (npc.ai[0] <= 0f)
-            //    {
-            //        if (npc.frame.Y > frameHeight * 3)
+            //        if (npc.velocity.Y != 0)
             //        {
-            //            npc.frame.Y = 0;
+            //            if (npc.velocity.Y < 0)
+            //            {
+            //                KSTime++;
+            //                npc.TargetClosest(true);
+            //                if (KSTime == 1)
+            //                {
+            //                    KSTargetVector2 = Main.player[npc.target].Center;
+            //                }
+            //                float c = 0;
+            //                if ((KSTargetVector2 - npc.Center).X > 0)
+            //                {
+            //                    c = -64;
+            //                }
+            //                else
+            //                {
+            //                    c = 64;
+            //                }
+            //                float tx = (KSTargetVector2 + new Vector2(c, 0) - npc.Center).X / 10;
+            //                if (tx >= 50)
+            //                {
+            //                    tx = 50;
+            //                }
+            //                npc.velocity.X = tx;
+            //            }
+            //            else
+            //            {
+            //                KSTime = 0;
+            //            }
             //        }
             //    }
-            //    else
-            //    {
-            //        if (npc.frame.Y < frameHeight * 4)
-            //        {
-            //            npc.frame.Y = frameHeight * 4;
-            //        }
-            //        if (npc.frame.Y > frameHeight * 7)
-            //        {
-            //            npc.frame.Y = frameHeight * 4;
-            //        }
-            //    }
-            //}
-            //算了，我回头看原版代码吧
-            GetNPCFrame(npc);
+        }
+        public override void AI(NPC npc)
+        {
+            if (!TimeDomain.AncientMode)
+            {
+                return;
+            }
+        }
+        public override void OnHitPlayer(NPC npc, Player target, Player.HurtInfo hurtInfo)
+        {
+            if (npc.type == NPCID.ServantofCthulhu)
+            {
+                target.AddBuff(BuffID.Rabies, 180);
+            }
+        }
+        public override void OnKill(NPC npc)
+        {
+            if (npc.type == NPCID.ServantofCthulhu)
+            {
+                foreach (Player player in Main.player)
+                {
+                    if (Vector2.Distance(player.Center, npc.Center) < 40)
+                    {
+                        player.AddBuff(BuffID.Slow, 180);
+                    }
+                }
+                if (ServantofCthulhuAI.DushNPCNum > 0)
+                    ServantofCthulhuAI.DushNPCNum--;
+            }
+        }
+        public override bool CheckDead(NPC npc)
+        {
+            if (!TimeDomain.AncientMode)
+            {
+                return true;
+            }
+            if (npc.type == NPCID.Creeper)
+            {
+                return CreeperAI.CheckDead(npc);
+            }
+            return base.CheckDead(npc);
         }
         public override void PostDraw(NPC npc, SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
+            if (!TimeDomain.AncientMode)
+            {
+                return;
+            }
+            if (npc.type == NPCID.BrainofCthulhu)
+            {
+                BrainofCthulhuAI.PostDraw(npc, spriteBatch, screenPos, drawColor);
+            }
             //Texture2D tex = TextureAssets.Npc[npc.type].Value;
             //int FrameCount = Main.npcFrameCount[npc.type];
             //Vector2 halfSize = new Vector2(tex.Width, tex.Height / FrameCount) / 2f;
@@ -93,7 +273,7 @@ namespace TimeDomain.Common.Globals
             //pos += halfSize * npc.scale + new Vector2(0f, Main.NPCAddHeight(npc) + npc.gfxOffY - 2);
             //SpriteEffects spriteEffects = SpriteEffects.None;
             //if (npc.spriteDirection == 1) spriteEffects = SpriteEffects.FlipHorizontally;
-            
+
 
             //spriteBatch.End();
             //spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.Additive, SamplerState.AnisotropicClamp, DepthStencilState.None, RasterizerState.CullNone, null, Main.GameViewMatrix.TransformationMatrix);
@@ -210,7 +390,6 @@ namespace TimeDomain.Common.Globals
                 //    texture = ModContent.Request<Texture2D>("TimeDomain/Common/Textures/OverrideBOKPhase2").Value;
                 //}
                 //spriteBatch.Draw(texture, npc.position - Main.screenPosition, new Rectangle(texture.Width / 2, texture.Height / Main.npcFrameCount[npc.type] / 2, texture.Width, texture.Height / Main.npcFrameCount[npc.type]), Color.White, npc.rotation, new Vector2(texture.Width / 2, texture.Height / 2), npc.scale, SpriteEffects.None, 0);
-                VanillaBossAIChangeNPC VanillaBossAIChangeNPC = new VanillaBossAIChangeNPC();
 
                 if (npc.localAI[0] == 1f)
                 {
@@ -337,49 +516,6 @@ namespace TimeDomain.Common.Globals
             #endregion
 
             return base.PreDraw(npc, spriteBatch, screenPos, drawColor);
-        }
-        public double NPCFrameCount = 0;
-
-        public Rectangle NPCRectangle = new Rectangle(0, 0, 0, 0);
-        public void GetNPCFrame(NPC npc)
-        {
-            int Height = TextureAssets.Npc[npc.type].Height();
-            int npcFrameCount = Main.npcFrameCount[npc.type];
-            int num = Height / npcFrameCount;
-            NPCRectangle.Width = TextureAssets.Npc[npc.type].Width();
-
-            if (npc.type == NPCID.EyeofCthulhu || npc.type == ModContent.NPCType<EyeOfCthulhuPhantom>())
-            {
-                num = 464 / 4;
-                NPCFrameCount++;
-                if (NPCFrameCount < 7.0)
-                {
-                    NPCRectangle.Y = 0;
-                }
-                else if (NPCFrameCount < 14.0)
-                {
-                    NPCRectangle.Y = num;
-                }
-                else if (NPCFrameCount < 21.0)
-                {
-                    NPCRectangle.Y = num * 2;
-                }
-                else if (NPCFrameCount < 28.0)
-                {
-                    NPCRectangle.Y = num * 3;
-                }
-                else
-                {
-                    NPCFrameCount = 0.0;
-                    NPCRectangle.Y = 0;
-                }
-                NPCRectangle.Width = 160;
-                //if (npc.ai[0] > 1f)
-                //{
-                //    NPCRectangle.Y = NPCRectangle.Y + num * 3;
-                //}
-            }
-            NPCRectangle.Height = num;
         }
     }
 }

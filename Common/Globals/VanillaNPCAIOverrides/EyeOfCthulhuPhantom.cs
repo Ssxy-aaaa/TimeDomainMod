@@ -32,11 +32,10 @@ namespace TimeDomain.Common.Globals.VanillaNPCAIOverrides
         public Player player => Main.player[NPC.target];
         public float dx = 0;
         public float dy = 0;
-        public float Acc = 0.2f;
+        public float Acc = 0.5f;
         public override void AI()
         {
-            Time++;
-            if (Time == 1)
+            if (Time == 0)
             {
                 dx = Main.rand.Next(3) - 1;
                 dy = Main.rand.Next(3) - 1;
@@ -45,7 +44,8 @@ namespace TimeDomain.Common.Globals.VanillaNPCAIOverrides
                     dx = 1;
                     dy = Main.rand.Next(3) - 1;
                 }
-            }
+            }   
+            Time++;
             NPC.TargetClosest(true);
             NPC.rotation = (player.Center - NPC.Center).ToRotation() - MathHelper.PiOver2;
             if (!EyeOfCthulhu.active || EyeOfCthulhu.type != NPCID.EyeofCthulhu)
@@ -79,17 +79,17 @@ namespace TimeDomain.Common.Globals.VanillaNPCAIOverrides
                     }
                 }
                 Vector2 C = new Vector2((EyeOfCthulhu.Center.X - player.Center.X) * dx, (EyeOfCthulhu.Center.Y - player.Center.Y) * dy);
-                Vector2 toP = Vector2.Normalize(C + player.Center - NPC.Center);
-                NPC.velocity += toP * Acc;
-                if (Math.Abs(toP.ToRotation() - NPC.velocity.ToRotation()) > MathHelper.PiOver2)
-                {
-                    NPC.velocity += toP * Acc;
-                }
-                if (NPC.velocity.Length() > EyeOfCthulhuAI.MaxSpeed)
-                {
-                    NPC.velocity.Normalize();
-                    NPC.velocity *= EyeOfCthulhuAI.MaxSpeed;
-                }
+                Vector2 toP = /*Vector2.Normalize(*/C + player.Center - NPC.Center/*)*/;
+                NPC.velocity = toP * Acc;
+                //if (Math.Abs(toP.ToRotation() - NPC.velocity.ToRotation()) > MathHelper.PiOver2)
+                //{
+                //    NPC.velocity += toP * Acc;
+                //}
+                //if (NPC.velocity.Length() > EyeOfCthulhuAI.MaxSpeed)
+                //{
+                //    NPC.velocity.Normalize();
+                //    NPC.velocity *= EyeOfCthulhuAI.MaxSpeed;
+                //}
             }
         }
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)

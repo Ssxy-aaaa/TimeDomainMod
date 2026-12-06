@@ -23,7 +23,12 @@ namespace TimeDomain
     public class TimeDomain : Mod
     {
         public static TimeDomain Instance = ModContent.GetInstance<TimeDomain>();
-        public static bool AncientMode = false;
+        public static string CurModeName = "";
+        public static bool AncientMode
+        {
+            get => CurModeName == "AncientMode";
+            set => CurModeName = "AncientMode";
+        }
         public List<ChatMessageContainer> ChatMessages = new List<ChatMessageContainer>();
         public object CM = new object();
         public override void PostSetupContent()
@@ -56,9 +61,6 @@ namespace TimeDomain
 
             TextureAssets.Extra[ExtrasID.MasterTrophyHeads] = ModContent.Request<Texture2D>("TimeDomain/Common/Textures/Item/Vanilla/Extra_198");
 
-            //int L = ItemID.Sets.ShimmerTransformToItem.Length;
-            //ItemID.Sets.ShimmerTransformToItem[L] = 97;
-            //ItemID.Sets.ShimmerTransformToItem[L + 1] = ModContent.ItemType<ShimmerBullet>();
             ItemID.Sets.ShimmerTransformToItem[ItemID.MusketBall] = ModContent.ItemType<ShimmerBullet>();
         }
         public static void BossChecklist_Check()
