@@ -254,7 +254,7 @@ Buffs: {
 NPCs: {
 	PrimordialSlime: {
 		DisplayName: 始祖史莱姆
-		spawnInfo: Mods.TimeDomain.NPCs.PrimordialSlime.spawnInfo
+		spawnInfo: 在任意地点使用[i:TimeDomain/CursedGel]召唤	
 	}
 
 	AcidSpikedJungleSlime.DisplayName: Acid Spiked Jungle Slime

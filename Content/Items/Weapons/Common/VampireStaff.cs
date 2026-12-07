@@ -43,38 +43,6 @@ namespace TimeDomain.Content.Items.Weapons.Common
             Item.shootSpeed = 10f;
             //Item.DefaultToStaff();
         }
-        //public void s()
-        //{
-        //    int num701 = 31;
-        //    if (this.life > 0)
-        //    {
-        //        int num702 = 0;
-        //        while ((double)num702 < dmg / (double)this.lifeMax * 50.0)
-        //        {
-        //            Dust.NewDust(this.position, this.width, this.height, num701, 0f, 0f, 0, default(Color), 1f);
-        //            num856 = num702;
-        //            num702 = num856 + 1;
-        //        }
-        //        return;
-        //    }
-        //    for (int num703 = 0; num703 < 20; num703 = num856 + 1)
-        //    {
-        //        Dust.NewDust(this.position, this.width, this.height, num701, 0f, 0f, 0, default(Color), 1f);
-        //        num856 = num703;
-        //    }
-        //    int num704 = Gore.NewGore(base.Center, new Vector2((float)hitDirection, 0f), 61, this.scale);
-        //    Gore gore16 = Main.gore[num704];
-        //    Gore gore32 = gore16;
-        //    gore32.velocity *= 0.3f;
-        //    num704 = Gore.NewGore(base.Center, new Vector2((float)hitDirection, 0f), 62, this.scale);
-        //    gore16 = Main.gore[num704];
-        //    gore32 = gore16;
-        //    gore32.velocity *= 0.3f;
-        //    num704 = Gore.NewGore(base.Center, new Vector2((float)hitDirection, 0f), 63, this.scale);
-        //    gore16 = Main.gore[num704];
-        //    gore32 = gore16;
-        //    gore32.velocity *= 0.3f;
-        //}
         public override void AddRecipes()
         {
             CreateRecipe()
@@ -84,23 +52,23 @@ namespace TimeDomain.Content.Items.Weapons.Common
         }
         public override bool CanUseItem(Player player)
         {
-            if (player.altFunctionUse == 2)
-            {
-                ChatMessageContainer chatMessageContainer = new ChatMessageContainer();
-                //Main.chatMonitor.;
+            //if (player.altFunctionUse == 2)
+            //{
+            //    ChatMessageContainer chatMessageContainer = new ChatMessageContainer();
+            //    //Main.chatMonitor.;
 
-                Mod templateMod2 = ModLoader.GetMod("Terraria");
-                var targetText = templateMod2.GetType().GetField("_messages", BindingFlags.Instance | BindingFlags.NonPublic);
-                //?
-                if (targetText.ToString() == "textcs")
-                {
-                    Main.NewText("yesyes");
-                }
-                if (chatMessageContainer.OriginalText == "textcs")
-                {
-                    Main.NewText("yesyes");
-                }
-            }
+            //    Mod templateMod2 = ModLoader.GetMod("Terraria");
+            //    var targetText = templateMod2.GetType().GetField("_messages", BindingFlags.Instance | BindingFlags.NonPublic);
+            //    //?
+            //    if (targetText.ToString() == "textcs")
+            //    {
+            //        Main.NewText("yesyes");
+            //    }
+            //    if (chatMessageContainer.OriginalText == "textcs")
+            //    {
+            //        Main.NewText("yesyes");
+            //    }
+            //}
             return true;
         }
         public override bool AltFunctionUse(Player player)

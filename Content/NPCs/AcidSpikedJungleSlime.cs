@@ -18,20 +18,12 @@ namespace TimeDomain.Content.NPCs
             Main.npcFrameCount[Type] = 2;
         }
         int FindFrameTimer = 0;
-        int FindFrameCounter = 0;
         public override void FindFrame(int frameHeight)
         {
             FindFrameTimer++;
-            if (FindFrameTimer % 15 == 0)
-            {
-                FindFrameCounter++;
-                if (FindFrameCounter > 1)
-                {
-                    FindFrameCounter = 0;
-                }
-            }
             frameHeight = 96 / 2;
-            NPC.frame.Y = FindFrameCounter * frameHeight;
+            NPC.frame.Y += FindFrameTimer % 15 == 0 ? frameHeight : 0;
+            NPC.frame.Y %= frameHeight * 2;
         }
         public override void SetDefaults()
         {
@@ -73,18 +65,6 @@ namespace TimeDomain.Content.NPCs
                 }
             }
             return 0f;
-        }
-        public override void OnSpawn(IEntitySource source)
-        {
-            base.OnSpawn(source);
-        }
-        public override void OnKill()
-        {
-            base.OnKill();
-        }
-        public override bool PreAI()
-        {
-            return base.PreAI();
         }
         public static int JungleAcidSpikeProj => ModContent.ProjectileType<JungleAcidSpike>();
         public override void AI()
@@ -153,14 +133,6 @@ namespace TimeDomain.Content.NPCs
             }
             //}
             #endregion
-        }
-        public override void PostAI()
-        {
-            
-        }
-        public override void DrawEffects(ref Color drawColor)
-        {
-            
         }
     }
 }

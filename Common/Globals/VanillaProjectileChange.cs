@@ -29,8 +29,6 @@ namespace TimeDomain.Common.Globals
             {
                 if (Main.npc[NPC.crimsonBoss].ai[0] < 0)
                 {
-                    //for (int i = 0; i < Main.projectile.Length; i++)
-                    //{
                     if (Main.getGoodWorld)
                     {
                         Player p = Main.player[Main.myPlayer];
@@ -38,42 +36,30 @@ namespace TimeDomain.Common.Globals
                         Vector2 v1 = p.Center - Main.screenPosition + new Vector2(-a.X, a.Y);
                         Vector2 v2 = p.Center - Main.screenPosition + new Vector2(a.X, -a.Y);
                         Vector2 v3 = p.Center - Main.screenPosition + new Vector2(-a.X, -a.Y);
-                        //Texture2D projTex = TextureAssets.Projectile[Main.projectile[i].type].Value;
                         Texture2D projTex = TextureAssets.Projectile[projectile.type].Value;
                         float A = projectile.rotation;
                         float R1 = MathHelper.TwoPi - A;
                         float R2 = MathHelper.Pi + R1;
                         float R3 = MathHelper.Pi + A;
-                        ///bool TeX = false;
-                        //projectile.frameCounter
-                        //Main.spriteBatch.Draw(projTex, projectile.Center, null/*new Rectangle?(projectile.frame)*/, lightColor, projectile.rotation - MathHelper.Pi / 2, new Vector2(projectile.width / 2, projectile.height / 2), projectile.scale, SpriteEffects.None, 0);
                         Vector2 DrawOrigin = new Vector2(projectile.width, projectile.height);
-                        Main.spriteBatch.Draw(projTex, v1, new Rectangle?(new Rectangle(0, projectile.frameCounter * (projTex.Height / Main.projFrames[projectile.type]), projTex.Width, projTex.Height / Main.projFrames[projectile.type])), lightColor, R1/* + MathHelper.Pi / 2*/, DrawOrigin, projectile.scale, SpriteEffects.None, 0);
-                        Main.spriteBatch.Draw(projTex, v2, new Rectangle?(new Rectangle(0, projectile.frameCounter * (projTex.Height / Main.projFrames[projectile.type]), projTex.Width, projTex.Height / Main.projFrames[projectile.type])), lightColor, R2/* + MathHelper.Pi / 2*/, DrawOrigin, projectile.scale, SpriteEffects.None, 0);
-                        Main.spriteBatch.Draw(projTex, v3, new Rectangle?(new Rectangle(0, projectile.frameCounter * (projTex.Height / Main.projFrames[projectile.type]), projTex.Width, projTex.Height / Main.projFrames[projectile.type])), lightColor, R3/* + MathHelper.Pi / 2*/, DrawOrigin, projectile.scale, SpriteEffects.None, 0);
-
-
-                        //for (int i = 0; i < Main.dust.Length; i++)
-                        //{
-                        //    int num2 = Main.dust[i].type / 100;
-                        //    Dust dust2 = Main.dust[i];
-                        //    dust2.frame.X = dust2.frame.X - 1000 * num2;
-                        //    Dust dust3 = Main.dust[i];
-                        //    dust3.frame.Y = dust3.frame.Y + 30 * num2;
-
-
-                        //    Texture2D dustTex = TextureAssets.Dust.Value;
-                        //    Vector2 Da = Main.dust[i].position - p.position;
-                        //    Vector2 Dv1 = p.position - Main.screenPosition + new Vector2(-Da.X, Da.Y);
-                        //    //int dust1 = Dust.NewDust(Dv1, projectile.width,projectile.height,,);
-                        //    Main.spriteBatch.Draw(dustTex, Dv1, dust2.frame, lightColor, 0, new Vector2(projectile.width / 2, projectile.height / 2), projectile.scale, SpriteEffects.None, 0);
-                        //    Vector2 Dv2 = p.position - Main.screenPosition + new Vector2(Da.X, -Da.Y);
-                        //    Main.spriteBatch.Draw(dustTex, Dv2, dust2.frame, lightColor, 0, new Vector2(projectile.width / 2, projectile.height / 2), projectile.scale, SpriteEffects.None, 0);
-                        //    Vector2 Dv3 = p.position - Main.screenPosition + new Vector2(-Da.X, -Da.Y);
-                        //    Main.spriteBatch.Draw(dustTex, Dv3, dust2.frame, lightColor, 0, new Vector2(projectile.width / 2, projectile.height / 2), projectile.scale, SpriteEffects.None, 0);
-                        //}
+                        for (int i = 3; i < 0; i++)
+                        {
+                            Vector2 v = (i == 0 ? v1 : (i == 1 ? v2 : v3));
+                            float R = (i == 0 ? R1 : (i == 1 ? R2 : R3));
+                            Main.spriteBatch.Draw(
+                                projTex, 
+                                v, 
+                                new Rectangle?(new Rectangle(0, projectile.frameCounter * (projTex.Height / Main.projFrames[projectile.type]), 
+                                projTex.Width, 
+                                projTex.Height / Main.projFrames[projectile.type])), 
+                                lightColor,
+                                R, 
+                                DrawOrigin, 
+                                projectile.scale, 
+                                SpriteEffects.None, 
+                                0);
+                        }
                     }
-                    //}
                 }
             }
             return base.PreDraw(projectile, ref lightColor);
@@ -144,11 +130,6 @@ namespace TimeDomain.Common.Globals
         }
         public override bool PreAI(Projectile projectile)
         {
-            //if (projectile.type == ProjectileID.BloodNautilusShot)
-            //{
-            //    //projectile.rotation = projectile.velocity.ToRotation() - MathHelper.Pi / 2;
-            //    return false;
-            //}
             if (projectile.type == ProjectileID.GoldenShowerHostile)
             {
                 for (int i = 0; i < 3; i++)
@@ -298,10 +279,6 @@ namespace TimeDomain.Common.Globals
                 {
                     if (target.HasBuff(ModContent.BuffType<OpticNeuronBuff>()))
                     {
-                        //target.RequestBuffRemoval(ModContent.BuffType<OpticNeuronBuff>());
-                        //target.buffTime[ModContent.BuffType<OpticNeuronBuff>()] = 0;
-                        //target.buffType[ModContent.BuffType<OpticNeuronBuff>()] = 0;
-                        //target.DelBuff(ModContent.BuffType<OpticNeuronBuff>());
                         for (int i = 0; i < 20; i++)
                         {
                             if (target.buffType[i] == ModContent.BuffType<OpticNeuronBuff>())
@@ -317,7 +294,6 @@ namespace TimeDomain.Common.Globals
                             Main.dust[dust].noGravity = true;
                             Main.dust[dust].velocity *= 9 / L;
                             Main.dust[dust].scale = L / 6;
-                            //Main.dust[dust].alpha = 255;
                         }
                     }
                 }
@@ -345,24 +321,5 @@ namespace TimeDomain.Common.Globals
                 }
             }
         }
-        //public override void OnHitNPC(Projectile projectile, NPC target, NPC.HitInfo hit, int damageDone)
-        //{
-        //    if (Main.player[Main.myPlayer].HeldItem.type == ModContent.ItemType<OpticNeuron>())
-        //    {
-        //        if (projectile.type != ModContent.ProjectileType<OpticNeuronProj2>() && projectile.type != ModContent.ProjectileType<OpticNeuronProj>())
-        //        {
-        //            if (projectile.DamageType == DamageClass.Summon || projectile.DamageType == DamageClass.SummonMeleeSpeed)
-        //            {
-        //                Player player = Main.player[Main.myPlayer];
-        //                int damage;
-        //                int DL = Main.player[Main.myPlayer].HeldItem.damage;/*(int)(player.statLifeMax2 * 0.2f);*/
-        //                damage = DL;
-        //                if (damage > projectile.damage)
-        //                    damage = projectile.damage;
-        //                int proj = Projectile.NewProjectile(projectile.GetSource_FromThis(), target.Center + new Vector2(Main.rand.Next(-40, 40), Main.rand.Next(-40, 40)), Vector2.Normalize(target.Center - projectile.Center) * -5f, ModContent.ProjectileType<OpticNeuronProj2>(), damage, 5);
-        //            }
-        //        }
-        //    }
-        //}
     }
 }

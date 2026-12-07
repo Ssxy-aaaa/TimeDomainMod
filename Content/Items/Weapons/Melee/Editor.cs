@@ -46,7 +46,7 @@ namespace TimeDomain.Content.Items.Weapons.Melee
         public static Effect EditorEffect;
         public override bool PreDrawTooltipLine(DrawableTooltipLine line, ref int yOffset)
         {
-            if (line.Mod == "Terraria"/* && line.Name == "ItemName"*/)
+            if (line.Mod == "Terraria" && line.Name == "ItemName")
             {
                 SpriteBatch sb = Main.spriteBatch;
                 sb.End();

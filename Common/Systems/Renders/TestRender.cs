@@ -13,7 +13,6 @@ using Terraria.Graphics.Effects;
 using Terraria.ID;
 using Terraria.Map;
 using Terraria.ModLoader;
-using TimeDomain.Content.Items.Weapons.Melee;
 
 namespace TimeDomain.Common.Systems.Renders
 {
@@ -52,46 +51,56 @@ namespace TimeDomain.Common.Systems.Renders
         {
             SpriteBatch sb = Main.spriteBatch;
             GraphicsDevice gd = Main.instance.GraphicsDevice;
+            DrawSpecialItem();
+            orig(self, finalTexture, screenTarget1, screenTarget2, clearColor);
+        }
+        public void DrawDust()
+        {
+            SpriteBatch sb = Main.spriteBatch;
+            GraphicsDevice gd = Main.instance.GraphicsDevice;
+            for (int i = 0; i < Main.maxDust; i++)
+            {
+                Dust dust = Main.dust[i];
+                Vector2 pos = dust.position;
+
+            }
+        }
+        public void DrawSpecialItem()
+        {
+            SpriteBatch sb = Main.spriteBatch;
+            GraphicsDevice gd = Main.instance.GraphicsDevice;
             if (Main.LocalPlayer.HeldItem.type == ModContent.ItemType<TestRenderItem>())
             {
-                gd.SetRenderTarget(Main.screenTargetSwap);
-                sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
-                sb.Draw(Main.screenTarget, Vector2.Zero, Color.White);
-                sb.End();
-
-
-                gd.SetRenderTarget(Main.screenTarget);
-                sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
-                sb.Draw(Main.screenTargetSwap, Vector2.Zero, Color.White);
-                sb.End();
+                SwitchScreenTargetAndKeepIntact(sb,gd);
                 sb.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend);
                 //Editor.EditorEffect.CurrentTechnique.Passes[2].Apply();
                 //Editor.EditorEffect.Parameters["uTime"].SetValue(/*Main.GameUpdateCount*/Main.GlobalTimeWrappedHourly);
                 TestTwist.CurrentTechnique.Passes[0].Apply();
-                TestTwist.Parameters["iTime"].SetValue(Main.GlobalTimeWrappedHourly*1f);
+                TestTwist.Parameters["iTime"].SetValue(Main.GlobalTimeWrappedHourly * 1f);
                 float uo = (float)Math.Abs(Math.Sin(Main.GlobalTimeWrappedHourly / 36f) / 1f);
                 TestTwist.Parameters["O"].SetValue(uo);
                 sb.Draw(Main.screenTargetSwap, Vector2.Zero, Color.White);
                 sb.End();
 
-
-                gd.SetRenderTarget(Main.screenTargetSwap);
-                sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
-                sb.Draw(Main.screenTarget, Vector2.Zero, Color.White);
-                sb.End();
-
-
-                gd.SetRenderTarget(Main.screenTarget);
-                sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
-                sb.Draw(Main.screenTargetSwap, Vector2.Zero, Color.White);
-                //sb.Draw(TestRender.renderTarget, Vector2.Zero, Color.White);
-                sb.End();
-                sb.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend);
-                NegativeFilm.CurrentTechnique.Passes[0].Apply();
-                sb.Draw(Main.screenTargetSwap, Vector2.Zero, Color.White);
-                sb.End();
+                //SwitchScreenTargetAndKeepIntact(sb, gd);
+                //sb.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend);
+                //NegativeFilm.CurrentTechnique.Passes[0].Apply();
+                //sb.Draw(Main.screenTargetSwap, Vector2.Zero, Color.White);
+                //sb.End();
             }
-            orig(self, finalTexture, screenTarget1, screenTarget2, clearColor);
+        }
+        public void SwitchScreenTargetAndKeepIntact(SpriteBatch sb,GraphicsDevice gd)
+        {
+            gd.SetRenderTarget(Main.screenTargetSwap);
+            sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+            sb.Draw(Main.screenTarget, Vector2.Zero, Color.White);
+            sb.End();
+
+
+            gd.SetRenderTarget(Main.screenTarget);
+            sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+            sb.Draw(Main.screenTargetSwap, Vector2.Zero, Color.White);
+            sb.End();
         }
     }
     public class TestRenderItem : ModItem

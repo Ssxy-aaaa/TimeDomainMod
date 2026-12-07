@@ -27,7 +27,13 @@ namespace TimeDomain
         public static bool AncientMode
         {
             get => CurModeName == "AncientMode";
-            set => CurModeName = "AncientMode";
+            set
+            {
+                if (value)
+                    CurModeName = "AncientMode";
+                else
+                    CurModeName = "";
+            }
         }
         public List<ChatMessageContainer> ChatMessages = new List<ChatMessageContainer>();
         public object CM = new object();
@@ -45,7 +51,6 @@ namespace TimeDomain
             //    CM = targetText;
             //}
             OverrideVa();
-            BossChecklist_Check();
         }
         public static void OverrideVa()
         {
@@ -62,62 +67,6 @@ namespace TimeDomain
             TextureAssets.Extra[ExtrasID.MasterTrophyHeads] = ModContent.Request<Texture2D>("TimeDomain/Common/Textures/Item/Vanilla/Extra_198");
 
             ItemID.Sets.ShimmerTransformToItem[ItemID.MusketBall] = ModContent.ItemType<ShimmerBullet>();
-        }
-        public static void BossChecklist_Check()
-        {
-            Mod bossChecklist;
-            ModLoader.TryGetMod("BossChecklist", out bossChecklist);
-            if (bossChecklist == null)
-                return;
-
-            LocalizedText spawnInfo = LocalizedText.Empty;
-            spawnInfo = Instance.GetLocalization("NPCs.PrimordialSlime.spawnInfo") ?? LocalizedText.Empty;
-
-            Dictionary<string, object> PrimordialSlimeNPCInfo = new Dictionary<string, object>() {
-                ["displayName"] = Instance.GetLocalization("NPCs.PrimordialSlime.DisplayName"),
-                ["spawnInfo"] = (Func<LocalizedText>)(()=> spawnInfo),
-                ["spawnItems"] = ModContent.GetInstance<PrimordialSlime>().SpawnItem,
-                ["collectibles"] = new List<int>{ ModContent.ItemType<BrokenPocketWatch>()},
-                //["customPortrait"] = customPortrait
-
-            };
-            
-
-            bossChecklist.Call(
-                "LogBoss",
-                Instance,
-                "PrimordialSlime",
-                0.9f,
-                (Func<bool>)(() => DownedBossSystem.downedPrimordialSlime),
-                ModContent.NPCType<PrimordialSlime>(),
-                PrimordialSlimeNPCInfo);
-
-            //bossChecklist.Call("AddBossWithInfo", "PrimordialSlime", 0.9f, (Func<bool>)(() => DownedBossSystem.downedPrimordialSlime), "Use a [i:" + ModContent.ItemType<BrokenPocketWatch>() + "]");
-
-
-
-
-            void AddNPC(string NPCName,float value,Func<bool> NPCFlag,int NpcType,Dictionary<string,object> Info)
-            {
-                bossChecklist.Call("LogBoss", Instance, NPCName, value, NPCFlag, NpcType, Info);
-            }
-
-            {
-                //SlimeKing = 1f;
-                //EyeOfCthulhu = 2f;
-                //EaterOfWorlds = 3f;
-                //QueenBee = 4f;
-                //Skeletron = 5f;
-                //WallOfFlesh = 6f;
-                //TheTwins = 7f;
-                //TheDestroyer = 8f;
-                //SkeletronPrime = 9f;
-                //Plantera = 10f;
-                //Golem = 11f;
-                //DukeFishron = 12f;
-                //LunaticCultist = 13f;
-                //Moonlord = 14f;
-            }
         }
     }
 }

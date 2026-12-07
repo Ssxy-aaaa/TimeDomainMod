@@ -26,7 +26,7 @@ namespace TimeDomain.Common.Globals
         public override bool PreDrawInInventory(Item item, SpriteBatch spriteBatch, Vector2 position, Rectangle frame, Color drawColor, Color itemColor, Vector2 origin, float scale)
         {
             uTime++;
-            if (item.type == ItemID.Zenith/* || item.rare >= ItemRarityID.Red*/)
+            if (item.type == ItemID.Zenith)
             {
                 Texture2D itemTexture = TextureAssets.Item[item.type].Value;
 
@@ -51,13 +51,8 @@ namespace TimeDomain.Common.Globals
         {
             if (item.type == ItemID.EyeOfCthulhuBossBag)
             {
-                itemLoot.Add(ItemDropRule.Common(ModContent.ItemType<OpticNeuron>(), 2)); // copy of non-expert drops from ModNPC.ModifyNPCLoot
-                //itemLoot.Add(ItemDropRule.CoinsBasedOnNPCValue(NPCID.EyeofCthulhu)); // drop money
+                itemLoot.Add(ItemDropRule.Common(ModContent.ItemType<OpticNeuron>(), 2));
             }
         }
     }
-    //public class ItemConfig : ModConfig
-    //{
-    //    public override ConfigScope Mode => throw new NotImplementedException();
-    //}
 }
